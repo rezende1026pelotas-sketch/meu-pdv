@@ -519,7 +519,33 @@ body[data-tema="claro"] .key.q,body[data-tema="creme"] .key.q{background:var(--s
 .fin-main{min-width:0}
 @media(max-width:820px){.fin-layout{grid-template-columns:1fr}.fin-nav{flex-direction:row;overflow-x:auto;position:static}.fin-nav button{white-space:nowrap;width:auto;border-left:none;border-bottom:3px solid transparent}.fin-nav button.on{border-bottom-color:var(--accent)}}
 </style>
+<style id="layStyle">
+/* ---- RZand+ 11: layout lateral + produtos coloridos ---- */
+.topbar-icon{width:36px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);color:var(--muted);font-size:17px;display:grid;place-items:center;margin-left:4px;cursor:pointer}
+.topbar-icon:hover{color:var(--text);border-color:var(--accent)}
+#sideNav{display:none;position:fixed;top:52px;left:0;bottom:0;width:212px;background:var(--surface);border-right:1px solid var(--line);flex-direction:column;gap:2px;padding:10px 8px;overflow-y:auto;z-index:15}
+.snav-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:11px 12px;border-radius:10px;font-weight:700;font-size:14px;color:var(--muted);border-left:3px solid transparent;background:none;cursor:pointer}
+.snav-item .ic{width:22px;text-align:center;font-size:16px}
+.snav-item:hover{background:var(--surface2);color:var(--text)}
+.snav-item.on{background:var(--surface2);color:var(--text);border-left-color:var(--accent)}
+body.lay-lateral #sideNav{display:flex}
+body.lay-lateral #view,body.lay-lateral #banner{margin-left:212px}
+body.lay-lateral .fbar{left:212px}
+@media(max-width:820px){ body.lay-lateral #sideNav{display:none} body.lay-lateral #view,body.lay-lateral #banner{margin-left:0} body.lay-lateral .fbar{left:0} }
+/* produtos coloridos — contraste que acompanha o tema */
+:root{--prodbg:#eef2f7;--prodfg:#141a22;--prodprice:#15803d;--prodmut:#5b6676}
+body[data-tema="claro"]{--prodbg:#1b2230;--prodfg:#f4f7fb;--prodprice:#39d98a;--prodmut:#9aa6b6}
+body[data-tema="creme"]{--prodbg:#2b2116;--prodfg:#f6ecdd;--prodprice:#5fd08a;--prodmut:#c2ad92}
+body[data-tema="cafe"]{--prodbg:#efe6d8;--prodfg:#241c15;--prodprice:#1f7a46;--prodmut:#7a6b57}
+body.prod-cor .prod{background:var(--prodbg);border-color:transparent;color:var(--prodfg)}
+body.prod-cor .prod .n{color:var(--prodfg)}
+body.prod-cor .prod .p{color:var(--prodprice)}
+body.prod-cor .prod .st.faint,body.prod-cor .prod .st.zero{color:var(--prodmut)}
+body.prod-cor .prod-menu{color:var(--prodmut)}
+body.prod-cor .prod:hover{border-color:var(--accent);filter:brightness(1.06)}
+</style>
 </head>
+
 <body>
 <div id="authContainer"></div>
 <div class="app" id="appContainer" style="display:none">
@@ -5903,5 +5929,73 @@ if(MODO==='qr') iniciarQR(); else showLoading('Conectando...');
 <script>
 (function(){ if(typeof ehCozinha==='function'){ var _ehc=ehCozinha; window.ehCozinha=function(id){ if(ehAvulso(id)) return false; return _ehc(id); }; } })();
 </script>
+<script>
+/* ---- RZand+ 11: layout lateral + produtos coloridos ---- */
+(function(){
+  function cfg(){return (typeof db!=='undefined'&&db&&db.config)||{};}
+  window.toggleLayout=function(){ var c=cfg(); c.layout=(c.layout==='lateral')?'grade':'lateral'; try{store.save();}catch(e){} try{toast(c.layout==='lateral'?'Layout: coluna lateral':'Layout: blocos','good');}catch(e){} render(); };
+  window.setLayout=function(l){ cfg().layout=l; try{store.save();}catch(e){} render(); if(current==='config')renderConfig(); };
+  window.toggleProdCor=function(on){ cfg().prodCor=on; try{store.save();}catch(e){} document.body.classList.toggle('prod-cor', on!==false); };
+  function applyVisual(){ document.body.classList.toggle('prod-cor', cfg().prodCor!==false); }
+  var NAV=[
+    ['home','Início','&#9730;',function(){return true;}],
+    ['balcao','Balcão','&#128722;',function(){return true;}],
+    ['mesas','Mesas','&#127869;',function(){return !!(cfg().modulos&&cfg().modulos.mesas);}],
+    ['entregas','Entregas','&#128676;',function(){return !!(cfg().modulos&&cfg().modulos.entregas);}],
+    ['reservas','Reservas','&#128197;',function(){return !!(cfg().modulos&&cfg().modulos.reservas);}],
+    ['clientes','Clientes','&#128101;',function(){return tileOn('cliente');}],
+    ['credito','Crédito','&#128179;',function(){return tileOn('credito');}],
+    ['cadastro','Produtos','&#128230;',function(){return tileOn('cadastro');}],
+    ['vendas','Vendas','&#129534;',function(){return tileOn('vendas');}],
+    ['financeiro','Financeiro','&#128200;',function(){return !!(cfg().modulos&&cfg().modulos.financeiro);}],
+    ['fechamento','Fechamento','&#129534;',function(){return tileOn('fechamento');}],
+    ['sangria','Sangria','&#128181;',function(){return tileOn('sangria');}],
+    ['config','Configurações','&#9881;',function(){return true;}]
+  ];
+  window.buildSideNav=function(){
+    if(typeof currentUser==='undefined'||!currentUser||(typeof MODO!=='undefined'&&MODO!=='caixa')){ document.body.classList.remove('lay-lateral'); var n0=document.getElementById('sideNav'); if(n0)n0.style.display='none'; return; }
+    var tb=document.querySelector('.topbar');
+    if(tb&&!document.getElementById('layBtn')){ var ui=document.getElementById('userInfo'); var b=document.createElement('button'); b.id='layBtn'; b.className='topbar-icon'; b.onclick=window.toggleLayout; if(ui)tb.insertBefore(b,ui); else tb.appendChild(b); }
+    var lat=cfg().layout==='lateral';
+    var lb=document.getElementById('layBtn'); if(lb){ lb.innerHTML=lat?'&#9638;':'&#9776;'; lb.title=lat?'Voltar ao layout em blocos':'Mudar para coluna lateral'; }
+    document.body.classList.toggle('lay-lateral', lat);
+    var nav=document.getElementById('sideNav');
+    if(!lat){ if(nav)nav.style.display='none'; return; }
+    if(!nav){ nav=document.createElement('nav'); nav.id='sideNav'; document.getElementById('appContainer').appendChild(nav); }
+    nav.style.display='flex';
+    var items=NAV.filter(function(x){try{return x[3]();}catch(e){return false;}});
+    nav.innerHTML=items.map(function(x){return '<button class="snav-item'+(current===x[0]?' on':'')+'" onclick="go(\''+x[0]+'\')"><span class="ic">'+x[2]+'</span>'+x[1]+'</button>';}).join('');
+  };
+  if(typeof render==='function'){ var _r=render; window.render=function(){ _r(); try{ buildSideNav(); }catch(e){console.warn(e);} }; }
+  function renderHomeLateral(){
+    var nome=esc(cfg().nomeLoja||''); var stat='';
+    try{ var f=calcFinanceiro(isoHoje(),isoHoje()); stat='Hoje: '+money(f.fat)+' em '+f.n+' venda(s)'; }catch(e){}
+    view.innerHTML='<div style="max-width:720px;margin:14px auto 0;padding:0 4px">'
+      +'<div style="font-size:24px;font-weight:800">'+nome+'</div>'
+      +'<div style="color:var(--muted);margin:4px 0 18px">Use o menu à esquerda para abrir cada parte.'+(stat?' &middot; <b style="color:var(--text)">'+stat+'</b>':'')+'</div>'
+      +'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px">'
+      +'<div class="tile balcao" style="min-height:120px;cursor:pointer" onclick="go(\'balcao\')"><div class="t">BALCÃO</div><div class="s">Vender</div></div>'
+      +((cfg().modulos&&cfg().modulos.mesas)?'<div class="tile mesas" style="min-height:120px;cursor:pointer" onclick="go(\'mesas\')"><div class="t">MESAS</div></div>':'')
+      +((cfg().modulos&&cfg().modulos.financeiro)?'<div class="tile financeiro" style="min-height:120px;cursor:pointer" onclick="go(\'financeiro\')"><div class="t">FINANCEIRO</div></div>':'')
+      +'</div></div>';
+  }
+  if(typeof renderHome==='function'){ var _h=renderHome; window.renderHome=function(){ if(cfg().layout==='lateral'){ renderHomeLateral(); return; } _h(); }; }
+  if(typeof aplicarAparencia==='function'){ var _ap=aplicarAparencia; window.aplicarAparencia=function(t,l){ _ap(t,l); applyVisual(); }; }
+  if(typeof showLogin==='function'){ var _sl=showLogin; window.showLogin=function(){ document.body.classList.remove('lay-lateral'); var nv=document.getElementById('sideNav'); if(nv)nv.style.display='none'; _sl(); }; }
+  if(typeof renderConfig==='function'){ var _rc=renderConfig; window.renderConfig=function(){ _rc(); try{ addVisualCard(); }catch(e){console.warn(e);} }; }
+  function addVisualCard(){
+    var g=view.querySelector('.cfg-grid'); if(!g) return;
+    var c=cfg(); var lat=c.layout==='lateral'; var pc=c.prodCor!==false;
+    var html='<div class="cfg-card"><h3>&#129517; Layout e visual</h3><p>Como a tela inicial aparece e a cor dos produtos no balcão.</p>'
+      +'<label class="fl" style="margin-top:0">Formato da tela inicial</label>'
+      +'<div class="canal-seg" style="margin-bottom:12px"><button type="button" class="'+(!lat?'on':'')+'" onclick="setLayout(\'grade\')">Blocos</button><button type="button" class="'+(lat?'on':'')+'" onclick="setLayout(\'lateral\')">Coluna lateral</button></div>'
+      +'<label class="sw"><input type="checkbox" '+(pc?'checked':'')+' onchange="toggleProdCor(this.checked)"><span>Produtos coloridos (cards com destaque, acompanha o tema)</span></label>'
+      +'<p style="color:var(--faint);font-size:12px;margin:8px 0 0">Dá pra alternar o layout tamb&eacute;m pelo &iacute;cone ao lado do rel&oacute;gio, no topo.</p></div>';
+    g.insertAdjacentHTML('afterbegin', html);
+  }
+  var _t=setInterval(function(){ if(typeof db!=='undefined'&&db&&db.config){ applyVisual(); clearInterval(_t); } },300);
+})();
+</script>
 </body>
+
 </html>
