@@ -544,6 +544,57 @@ body.prod-cor .prod .st.faint,body.prod-cor .prod .st.zero{color:var(--prodmut)}
 body.prod-cor .prod-menu{color:var(--prodmut)}
 body.prod-cor .prod:hover{border-color:var(--accent);filter:brightness(1.06)}
 </style>
+<style id="acadStyle">
+/* ---------- RZand+ 12: Modo Academia ---------- */
+.ac-wrap{max-width:960px;margin:12px auto 0;padding:0 4px}
+.ac-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+.ac-stat{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center}
+.ac-stat .n{font-size:20px;font-weight:800;line-height:1.1}
+.ac-stat .l{font-size:11.5px;color:var(--muted);margin-top:3px}
+.ac-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.ac-filters{display:flex;gap:6px;flex-wrap:wrap}
+.ac-fb{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer}
+.ac-fb.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ac-fb b{opacity:.85;margin-left:3px}
+.ac-list{display:flex;flex-direction:column;gap:9px}
+.ac-row{display:flex;gap:12px;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.ac-info{flex:1;min-width:0}
+.ac-nm{font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ac-sub{color:var(--muted);font-size:13px;margin-top:2px}
+.ac-sub2{color:var(--faint);font-size:12px;margin-top:2px}
+.ac-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ac-acts .btn{padding:7px 11px;font-size:13px}
+.ac-chip{font-size:11px;font-weight:800;border:1px solid;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.ac-form .ac-2col{display:flex;gap:10px}
+.ac-form .ac-2col>div{flex:1;min-width:0}
+.ac-plano-box{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)}
+.ac-plano-hd{font-weight:800;margin-bottom:6px;color:var(--accent)}
+.ac-hist{display:flex;flex-direction:column;gap:7px}
+.ac-hrow{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 2px}
+@media(max-width:820px){ .ac-stats{grid-template-columns:repeat(3,1fr)} .ac-form .ac-2col{flex-direction:column;gap:0} .ac-acts{justify-content:flex-start} }
+
+</style>
+<style id="acad2Style">
+/* ---------- RZand+ 13: balões de lembretes na home + crédito ---------- */
+.home-lemb{max-width:1000px;margin:4px auto 16px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.home-lemb .hl-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.home-lemb .hl-hd b{font-size:14px}
+.home-lemb .hl-x{cursor:pointer;color:var(--faint);font-size:15px;padding:2px 8px;border-radius:8px}
+.home-lemb .hl-x:hover{background:var(--surface3);color:var(--text)}
+.hl-balloons{display:flex;gap:10px;flex-wrap:wrap}
+.hl-bal{display:flex;gap:9px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer;min-width:220px;max-width:340px;flex:1 1 240px;transition:transform .08s}
+.hl-bal:hover{transform:translateY(-1px);background:var(--surface3)}
+.hl-bal.critico{border-left-color:var(--danger)}
+.hl-bal.aviso{border-left-color:#e0a52a}
+.hl-bal.mais{border-left-color:var(--accent);opacity:.9}
+.hl-bal .hl-ic{font-size:18px;flex:0 0 auto}
+.hl-bal .hl-tx{min-width:0}
+.hl-bal .hl-tx b{display:block;font-size:13.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hl-bal .hl-tx span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+body.lay-lateral .home-lemb{margin-left:auto;margin-right:auto}
+@media(max-width:820px){ .hl-bal{min-width:0;max-width:none;flex:1 1 100%} }
+
+</style>
 </head>
 
 <body>
@@ -1425,7 +1476,7 @@ function delMotoboy(id){
 /* ============ CLIENTES ============ */
 let cliFilter='';
 function renderClientes(){
-  const cli=db.clientes.filter(c=>c.nome.toLowerCase().includes(cliFilter.toLowerCase()));
+  const cli=db.clientes.filter(c=>c.nome.toLowerCase().includes(cliFilter.toLowerCase())).sort(cmpNome);
   view.innerHTML=`
   <div class="scr-head">
     <button class="back" onclick="go('home')">Voltar<small>SHIFT + ESC</small></button>
@@ -1477,7 +1528,7 @@ function openClientePicker(modo){
   `, null, `<button class="cancel" onclick="closeModal()">Cancelar</button>`);
 }
 function pickListHTML(q){
-  return db.clientes.filter(c=>c.nome.toLowerCase().includes(q.toLowerCase())).map(c=>{
+  return db.clientes.filter(c=>c.nome.toLowerCase().includes(q.toLowerCase())).sort(cmpNome).map(c=>{
     const isPadrao=c.nome.startsWith('Consumidor');
     return `<div class="clirow">
       <div class="av" style="font-weight:800;font-size:14px" onclick="db.clienteAtualId='${c.id}';store.save();closeModal();toast('Cliente: ${esc(c.nome).replace(/'/g,'')}','good');render()">${esc(c.nome.charAt(0))}</div>
@@ -1509,7 +1560,7 @@ function renderCredito(){
   <div class="credito">
     <div class="credito-left">
       <select class="sel" onchange="db.creditoClienteId=this.value;credAmount=0;renderCredito()">
-        ${db.clientes.filter(x=>!x.nome.startsWith('Consumidor')).map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc(x.nome)}</option>`).join('')}
+        ${db.clientes.filter(x=>!x.nome.startsWith('Consumidor')).sort(cmpNome).map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc(x.nome)}</option>`).join('')}
       </select>
       <div class="saldo-box">Saldo atual
         <span class="v ${c.saldo<0?'neg':c.saldo>0?'pos':'zero'}">${money(c.saldo)}</span>
@@ -1743,7 +1794,7 @@ function parseVendaDate(dh){const m=(dh||'').match(/(\d{2})\/(\d{2})\/(\d{2,4})/
 function abrirRelatorioVendas(clienteId,nomeFallback){
   const naLista=db.clientes.find(c=>c.id===clienteId);
   const cliOpts=`<option value="">Todos os clientes</option>`
-    +db.clientes.map(c=>`<option value="${c.id}" ${c.id===clienteId?'selected':''}>${esc(c.nome)}</option>`).join('')
+    +db.clientes.slice().sort(cmpNome).map(c=>`<option value="${c.id}" ${c.id===clienteId?'selected':''}>${esc(c.nome)}</option>`).join('')
     +((nomeFallback&&!naLista)?`<option value="__nome:${esc(nomeFallback)}" selected>${esc(nomeFallback)} (não cadastrado)</option>`:'');
   openModal('Relatório de vendas',`
     <div style="display:flex;gap:12px">
@@ -1863,7 +1914,7 @@ function editarVenda(ix){
   const v=db.vendas[ix];
   const temItens=(v.itens&&v.itens.length);
   const mets=[['dinheiro','Dinheiro'],['pix','PIX'],['credito','Cartão de crédito'],['debito','Cartão de débito'],['fiado','Fiado']];
-  const cliOpts=db.clientes.map(c=>`<option value="${c.id}" ${((v.clienteId&&v.clienteId===c.id)||(!v.clienteId&&c.nome===v.cliente))?'selected':''}>${esc(c.nome)}</option>`).join('');
+  const cliOpts=db.clientes.slice().sort(cmpNome).map(c=>`<option value="${c.id}" ${((v.clienteId&&v.clienteId===c.id)||(!v.clienteId&&c.nome===v.cliente))?'selected':''}>${esc(c.nome)}</option>`).join('');
   let body=`
     <label class="fl">Cliente</label>
     <select class="sel" id="edCli">${cliOpts}</select>
@@ -3932,6 +3983,7 @@ renderConfig=function(){
     <div style="display:flex;gap:8px"><input class="finput mono" id="cfgAtr" type="number" min="5" max="180" value="${+db.config.atrasoMin||25}">
       <button class="btn gho" style="margin-bottom:12px" onclick="db.config.atrasoMin=Math.max(5,parseInt($('#cfgAtr').value)||25);store.save();toast('Salvo','good');checarNotificacoes()">Salvar</button></div>
     <label class="sw"><input type="checkbox" ${db.config.notifEstoque!==false?'checked':''} onchange="db.config.notifEstoque=this.checked;store.save();checarNotificacoes()"><span>Avisar estoque acabando / zerado</span></label>
+    <label class="sw"><input type="checkbox" ${db.config.notifCredito!==false?'checked':''} onchange="db.config.notifCredito=this.checked;store.save();checarNotificacoes()"><span>Avisar clientes sem saldo (devendo no crédito / fiado)</span></label>
     <button class="btn gho" style="margin-top:6px" onclick="pedirPermissaoNotif()">${perm==='granted'?'Notificações do Windows: ativas ✓':'Ativar notificações do Windows'}</button>
     <p style="margin:8px 0 0;font-size:12px">Com elas ativas, o aviso aparece mesmo com o sistema minimizado.</p>
   </div>`);
@@ -5733,7 +5785,7 @@ function secCredito(){
   const R=resumoCredito(); const C=clientesCredito();
   const q=crBusca.toLowerCase();
   let lista=crFiltro==='devedores'?R.dev:crFiltro==='credito'?R.cre:C;
-  lista=lista.filter(c=>c.nome.toLowerCase().includes(q)).slice().sort((a,b)=>a.saldo-b.saldo);
+  lista=lista.filter(c=>c.nome.toLowerCase().includes(q)).slice().sort(crFiltro==='devedores'||crFiltro==='credito'?(a,b)=>a.saldo-b.saldo:cmpNome);
   if(crFiltro==='credito') lista.reverse();
   const tot=Object.values(R.faixas).reduce((s,v)=>s+v,0);
   return `<div class="kpis">
@@ -5944,6 +5996,8 @@ if(MODO==='qr') iniciarQR(); else showLoading('Conectando...');
     ['entregas','Entregas','&#128676;',function(){return !!(cfg().modulos&&cfg().modulos.entregas);}],
     ['reservas','Reservas','&#128197;',function(){return !!(cfg().modulos&&cfg().modulos.reservas);}],
     ['clientes','Clientes','&#128101;',function(){return tileOn('cliente');}],
+    ['alunos','Alunos','&#127947;',function(){return acadOn();}],
+    ['planos','Planos','&#127903;',function(){return acadOn();}],
     ['credito','Crédito','&#128179;',function(){return tileOn('credito');}],
     ['cadastro','Produtos','&#128230;',function(){return tileOn('cadastro');}],
     ['vendas','Vendas','&#129534;',function(){return tileOn('vendas');}],
@@ -5995,6 +6049,349 @@ if(MODO==='qr') iniciarQR(); else showLoading('Conectando...');
   }
   var _t=setInterval(function(){ if(typeof db!=='undefined'&&db&&db.config){ applyVisual(); clearInterval(_t); } },300);
 })();
+</script>
+<script id="acadScript">
+/* ================= RZand+ 12: Modo Academia (alunos · planos · mensalidades) ================= */
+(function(){
+  function cfg(){return (typeof db!=='undefined'&&db&&db.config)||{};}
+  function acadOn(){var m=cfg().modulos||{};return !!m.academia;}
+  window.acadOn=acadOn;
+
+  function migAcad(){
+    if(typeof db==='undefined'||!db) return;
+    if(!db.planos) db.planos=[];
+    db.config.modulos=db.config.modulos||{};
+    if(db.config.modulos.academia===undefined) db.config.modulos.academia=false;
+    (db.clientes||[]).forEach(function(c){ if(c.aluno&&!c.matriculas) c.matriculas=[]; });
+  }
+  window.migAcad=migAcad;
+
+  /* ---------- helpers ---------- */
+  function numBR(s){s=String(s==null?'':s).trim();if(!s)return 0;if(s.indexOf(',')>=0){s=s.replace(/\./g,'').replace(',','.');}var n=parseFloat(s);return isNaN(n)?0:n;}
+  function soDig(s){return String(s||'').replace(/\D/g,'');}
+  function addMeses(iso,m){var a=String(iso).split('-');var d=new Date(+a[0],+a[1]-1,+a[2]);var day=d.getDate();d.setMonth(d.getMonth()+(+m||0));if(d.getDate()<day)d.setDate(0);return isoData(d);}
+  function planoById(id){return (db.planos||[]).find(function(p){return p.id===id;});}
+  function listaAlunos(){ return (db.clientes||[]).filter(function(c){return c.aluno && !/^Consumidor/i.test(c.nome||'');}); }
+  window.listaAlunos=listaAlunos;
+
+  function diasVenc(c){ if(!c||!c.plano||!c.plano.vencimento) return null; var h=new Date(isoHoje()+'T00:00:00'), v=new Date(c.plano.vencimento+'T00:00:00'); return Math.round((v-h)/864e5); }
+  function statusAluno(c){ var d=diasVenc(c); if(d===null) return 'sem'; if(d<0) return 'vencido'; if(d<=5) return 'vencendo'; return 'ativo'; }
+  window.statusAluno=statusAluno; window.diasVenc=diasVenc;
+  var ST_LABEL={sem:'Sem plano',ativo:'Ativo',vencendo:'Vence em breve',vencido:'Vencido'};
+  var ST_COR={sem:'var(--faint)',ativo:'var(--money)',vencendo:'#e0a52a',vencido:'var(--danger)'};
+  function chip(st){return '<span class="ac-chip" style="color:'+ST_COR[st]+';border-color:'+ST_COR[st]+'">'+ST_LABEL[st]+'</span>';}
+
+  function acadResumo(){
+    var al=listaAlunos(), r={total:al.length,ativos:0,vencendo:0,vencidos:0,sem:0,receitaMes:0,prev15:0,prev30:0};
+    al.forEach(function(c){var s=statusAluno(c); r[s==='ativo'?'ativos':s==='vencendo'?'vencendo':s==='vencido'?'vencidos':'sem']++;
+      var d=diasVenc(c); if(d!==null&&c.plano){ if(d>=0&&d<=15)r.prev15+=(c.plano.valor||0); if(d>=0&&d<=30)r.prev30+=(c.plano.valor||0); } });
+    var mes=isoHoje().slice(0,7);
+    (db.lancamentos||[]).forEach(function(l){ if(l.tipo!=='saida' && l.categoria==='Mensalidade' && String(l.data||'').slice(0,7)===mes) r.receitaMes+=(l.valor||0); });
+    return r;
+  }
+
+  /* ---------- TELA: ALUNOS ---------- */
+  window.acadFiltro='todos'; window.acadBusca='';
+  window.renderAlunos=function(){
+    migAcad();
+    var r=acadResumo();
+    var q=(window.acadBusca||'').toLowerCase();
+    var al=listaAlunos().filter(function(c){
+      if(window.acadFiltro!=='todos' && statusAluno(c)!==window.acadFiltro) return false;
+      if(q){ var hay=((c.nome||'')+' '+(c.cpf||'')+' '+(c.telefone||'')).toLowerCase(); if(hay.indexOf(q)<0) return false; }
+      return true;
+    }).sort(function(a,b){ var oa={vencido:0,vencendo:1,ativo:2,sem:3}; var da=oa[statusAluno(a)],dbb=oa[statusAluno(b)]; if(da!==dbb)return da-dbb; return (a.nome||'').localeCompare(b.nome||''); });
+
+    function stat(lbl,val,cor){return '<div class="ac-stat"><div class="n" style="color:'+(cor||'var(--text)')+'">'+val+'</div><div class="l">'+lbl+'</div></div>';}
+    function fbtn(k,lbl,n){return '<button class="ac-fb'+(window.acadFiltro===k?' on':'')+'" onclick="acadFiltro=\''+k+'\';renderAlunos()">'+lbl+(n!=null?' <b>'+n+'</b>':'')+'</button>';}
+
+    var cards=al.map(function(c){
+      var st=statusAluno(c), d=diasVenc(c), pl=c.plano;
+      var sub = pl ? (esc(pl.planoNome||'Plano')+' · '+money(pl.valor||0)+(pl.vencimento?' · vence '+brData(pl.vencimento)+(d!=null?(d<0?' ('+(-d)+'d atrás)':d===0?' (hoje)':' (em '+d+'d)'):''):'')) : 'Sem plano ativo';
+      var botCobrar = (st==='vencido'||st==='vencendo') ? '<button class="btn gho" style="color:#25D366;border-color:#25D366" onclick="cobrarWhats(\''+c.id+'\')">WhatsApp</button>' : '';
+      return '<div class="ac-row">'
+        +'<div class="ac-info"><div class="ac-nm">'+esc(c.nome||'')+' '+chip(st)+'</div>'
+        +'<div class="ac-sub">'+sub+'</div>'
+        +'<div class="ac-sub2">'+(c.telefone?'📞 '+esc(c.telefone):'')+(c.saude?' · ⚕ '+esc(c.saude).slice(0,40):'')+'</div></div>'
+        +'<div class="ac-acts">'
+        +'<button class="btn pri" onclick="abrirMensalidade(\''+c.id+'\')">Receber / renovar</button>'
+        +botCobrar
+        +'<button class="btn gho" onclick="editAluno(\''+c.id+'\')">Editar</button>'
+        +'<button class="btn gho" onclick="historicoAluno(\''+c.id+'\')">Histórico</button>'
+        +'</div></div>';
+    }).join('') || '<div style="color:var(--faint);padding:22px 4px;text-align:center">Nenhum aluno neste filtro. Clique em “+ Novo aluno”.</div>';
+
+    view.innerHTML=''
+      +'<div class="ac-wrap">'
+      +'<div class="ac-stats">'
+        +stat('Alunos',r.total)
+        +stat('Ativos',r.ativos,'var(--money)')
+        +stat('A vencer',r.vencendo,'#e0a52a')
+        +stat('Vencidos',r.vencidos,'var(--danger)')
+        +stat('Receb. no mês',money(r.receitaMes),'var(--money)')
+        +stat('Previsão 30d',money(r.prev30),'var(--muted)')
+      +'</div>'
+      +'<div class="ac-bar">'
+        +'<div class="ac-filters">'+fbtn('todos','Todos',r.total)+fbtn('ativo','Ativos',r.ativos)+fbtn('vencendo','A vencer',r.vencendo)+fbtn('vencido','Vencidos',r.vencidos)+fbtn('sem','Sem plano',r.sem)+'</div>'
+        +'<button class="btn pri" onclick="editAluno(\'\')">+ Novo aluno</button>'
+      +'</div>'
+      +'<input class="list-search" placeholder="Buscar por nome, CPF ou telefone…" value="'+esc(window.acadBusca||'')+'" oninput="acadBusca=this.value;renderAlunos()">'
+      +'<div class="ac-list">'+cards+'</div>'
+      +'</div>';
+  };
+
+  /* ---------- CADASTRO / EDIÇÃO DE ALUNO ---------- */
+  window.editAluno=function(id){
+    migAcad();
+    var c=id?cliente(id):null;
+    var planos=(db.planos||[]).filter(function(p){return p.ativo!==false;});
+    var pAtual=c&&c.plano?c.plano.planoId:'';
+    var hoje=isoHoje();
+    var planoSel='<select class="sel" id="alPlano" onchange="acadPlanoChange()"><option value="">— sem plano —</option>'
+      +planos.map(function(p){return '<option value="'+p.id+'" data-meses="'+(p.meses||1)+'" '+(p.id===pAtual?'selected':'')+'>'+esc(p.nome)+' · '+money(p.valor||0)+' ('+(p.meses||1)+(p.meses===1?' mês':' meses')+')</option>';}).join('')
+      +'</select>';
+    var dicaPlano = planos.length?'':'<p style="color:var(--danger);font-size:12px;margin:4px 0 0">Nenhum plano cadastrado. <a style="color:var(--accent);cursor:pointer" onclick="closeModal();go(\'planos\')">Cadastrar planos agora</a></p>';
+    var mesesAtual=c&&c.plano?c.plano.meses:(planos[0]&&planos[0].meses||1);
+    var metAtual=c&&c.plano?c.plano.metodo:'Pix';
+    var inicioAtual=(c&&c.plano&&diasVenc(c)!=null&&diasVenc(c)>=0)?c.plano.vencimento:hoje;
+
+    openModal(c?'Editar aluno':'Novo aluno',''
+      +'<div class="ac-form">'
+      +'<label class="fl">Nome completo *</label><input class="finput" id="alNome" value="'+(c?esc(c.nome):'')+'" placeholder="Nome do aluno">'
+      +'<div class="ac-2col">'
+        +'<div><label class="fl">CPF</label><input class="finput" id="alCpf" value="'+(c?esc(c.cpf||''):'')+'" placeholder="000.000.000-00"></div>'
+        +'<div><label class="fl">Telefone / WhatsApp</label><input class="finput" id="alTel" value="'+(c?esc(c.telefone||''):'')+'" placeholder="(53) 90000-0000"></div>'
+      +'</div>'
+      +'<div class="ac-2col">'
+        +'<div><label class="fl">E-mail</label><input class="finput" id="alEmail" value="'+(c?esc(c.email||''):'')+'" placeholder="email@exemplo.com"></div>'
+        +'<div><label class="fl">Nascimento</label><input class="finput" id="alNasc" type="date" value="'+(c?esc(c.nascimento||''):'')+'"></div>'
+      +'</div>'
+      +'<label class="fl">Endereço</label><input class="finput" id="alEnd" value="'+(c?esc(c.endereco||''):'')+'" placeholder="Rua, nº, bairro, cidade">'
+      +'<label class="fl">Filhos (quantos / idades)</label><input class="finput" id="alFilhos" value="'+(c?esc(c.filhos||''):'')+'" placeholder="Ex.: 2 (5 e 8 anos)">'
+      +'<label class="fl">Problemas de saúde / restrições</label><textarea class="finput" id="alSaude" rows="2" placeholder="Ex.: hipertensão, lesão no joelho, nenhuma…">'+(c?esc(c.saude||''):'')+'</textarea>'
+      +'<label class="fl">Contato de emergência</label><input class="finput" id="alEmerg" value="'+(c?esc(c.emergencia||''):'')+'" placeholder="Nome e telefone">'
+      +'<label class="fl">Objetivo</label><input class="finput" id="alObj" value="'+(c?esc(c.obj||''):'')+'" placeholder="Ex.: emagrecimento, hipertrofia…">'
+      +'<div class="ac-plano-box">'
+        +'<div class="ac-plano-hd">Plano e pagamento</div>'
+        +'<label class="fl">Plano</label>'+planoSel+dicaPlano
+        +'<div class="ac-2col">'
+          +'<div><label class="fl">Duração (meses)</label><input class="finput mono" id="alMeses" type="number" min="1" step="1" value="'+mesesAtual+'"></div>'
+          +'<div><label class="fl">Forma de pagamento</label><select class="sel" id="alMet"><option '+(metAtual==='Dinheiro'?'selected':'')+'>Dinheiro</option><option '+(metAtual==='Pix'?'selected':'')+'>Pix</option><option '+(metAtual==='Débito'?'selected':'')+'>Débito</option><option '+(metAtual==='Crédito'?'selected':'')+'>Crédito</option></select></div>'
+        +'</div>'
+        +'<label class="fl">Início da mensalidade</label><input class="finput" id="alInicio" type="date" value="'+inicioAtual+'">'
+        +'<label class="sw" style="margin-top:8px"><input type="checkbox" id="alRegistrar" '+(c?'':'checked')+'><span>Registrar pagamento desta mensalidade agora (lança entrada no financeiro)</span></label>'
+      +'</div>'
+      +'</div>',
+      function(){
+        var nome=$('#alNome').value.trim(); if(!nome){toast('Informe o nome','bad');return false;}
+        var fields={cpf:$('#alCpf').value.trim(),telefone:$('#alTel').value.trim(),email:$('#alEmail').value.trim(),nascimento:$('#alNasc').value,endereco:$('#alEnd').value.trim(),filhos:$('#alFilhos').value.trim(),saude:$('#alSaude').value.trim(),emergencia:$('#alEmerg').value.trim(),obj:$('#alObj').value.trim()};
+        if(c){ c.nome=nome; c.aluno=true; Object.assign(c,fields); if(!c.matriculas)c.matriculas=[]; }
+        else { c={id:uid(),nome:nome,saldo:0,historico:[],aluno:true,matriculas:[]}; Object.assign(c,fields); db.clientes.push(c); }
+        var pid=$('#alPlano').value;
+        if(pid){
+          var p=planoById(pid); var meses=parseInt($('#alMeses').value,10)||p&&p.meses||1; var met=$('#alMet').value;
+          var inicio=$('#alInicio').value||isoHoje(); var venc=addMeses(inicio,meses);
+          c.plano={planoId:pid,planoNome:p?p.nome:'Plano',valor:p?p.valor:0,meses:meses,metodo:met,inicio:inicio,vencimento:venc};
+          if($('#alRegistrar').checked){
+            c.matriculas.push({data:isoHoje(),planoNome:c.plano.planoNome,valor:c.plano.valor,metodo:met,inicio:inicio,vencimento:venc,meses:meses});
+            db.lancamentos=db.lancamentos||[];
+            db.lancamentos.push({id:uid(),criadoEm:Date.now(),tipo:'entrada',descricao:nome+' · '+c.plano.planoNome,valor:r2(c.plano.valor),data:isoHoje(),categoria:'Mensalidade',pago:true});
+          }
+        }
+        store.save(); toast('Aluno salvo','good');
+        if(current==='alunos')renderAlunos(); else if(current==='planos')renderPlanos();
+      });
+  };
+  window.acadPlanoChange=function(){ var s=$('#alPlano'); if(!s)return; var o=s.options[s.selectedIndex]; var m=o&&o.getAttribute('data-meses'); if(m&&$('#alMeses'))$('#alMeses').value=m; };
+
+  /* ---------- RECEBER / RENOVAR MENSALIDADE ---------- */
+  window.abrirMensalidade=function(id){
+    var c=cliente(id); if(!c)return; migAcad();
+    var planos=(db.planos||[]).filter(function(p){return p.ativo!==false;});
+    if(!planos.length){ confirmModal('Nenhum plano cadastrado','Cadastre um plano antes de receber mensalidade.',function(){go('planos');}); return; }
+    var pAtual=c.plano?c.plano.planoId:(planos[0]&&planos[0].id);
+    var d=diasVenc(c); var inicio=(c.plano&&d!=null&&d>=0)?c.plano.vencimento:isoHoje();
+    var met=c.plano?c.plano.metodo:'Pix';
+    var planoSel='<select class="sel" id="mPlano" onchange="mensPlanoChange()">'
+      +planos.map(function(p){return '<option value="'+p.id+'" data-meses="'+(p.meses||1)+'" '+(p.id===pAtual?'selected':'')+'>'+esc(p.nome)+' · '+money(p.valor||0)+' ('+(p.meses||1)+(p.meses===1?' mês':' meses')+')</option>';}).join('')
+      +'</select>';
+    var pini=planoById(pAtual);
+    openModal('Receber mensalidade · '+esc(c.nome),''
+      +'<div class="ac-form">'
+      +(c.plano?'<p style="color:var(--muted);margin:0 0 8px">Plano atual: <b style="color:var(--text)">'+esc(c.plano.planoNome)+'</b> · '+(c.plano.vencimento?'vence '+brData(c.plano.vencimento):'')+' '+chip(statusAluno(c))+'</p>':'')
+      +'<label class="fl">Plano</label>'+planoSel
+      +'<div class="ac-2col">'
+        +'<div><label class="fl">Duração (meses)</label><input class="finput mono" id="mMeses" type="number" min="1" step="1" value="'+(pini&&pini.meses||1)+'"></div>'
+        +'<div><label class="fl">Forma de pagamento</label><select class="sel" id="mMet"><option '+(met==='Dinheiro'?'selected':'')+'>Dinheiro</option><option '+(met==='Pix'?'selected':'')+'>Pix</option><option '+(met==='Débito'?'selected':'')+'>Débito</option><option '+(met==='Crédito'?'selected':'')+'>Crédito</option></select></div>'
+      +'</div>'
+      +'<label class="fl">Início (renovação começa em)</label><input class="finput" id="mInicio" type="date" value="'+inicio+'">'
+      +'<p style="color:var(--faint);font-size:12px;margin:6px 0 0">O novo vencimento é calculado a partir do início + duração. Uma entrada é lançada no financeiro.</p>'
+      +'</div>',
+      function(){
+        var pid=$('#mPlano').value, p=planoById(pid); if(!p){toast('Escolha um plano','bad');return false;}
+        var meses=parseInt($('#mMeses').value,10)||p.meses||1, metodo=$('#mMet').value;
+        var ini=$('#mInicio').value||isoHoje(), venc=addMeses(ini,meses);
+        c.aluno=true; if(!c.matriculas)c.matriculas=[];
+        c.plano={planoId:pid,planoNome:p.nome,valor:p.valor,meses:meses,metodo:metodo,inicio:ini,vencimento:venc};
+        c.matriculas.push({data:isoHoje(),planoNome:p.nome,valor:p.valor,metodo:metodo,inicio:ini,vencimento:venc,meses:meses});
+        db.lancamentos=db.lancamentos||[];
+        db.lancamentos.push({id:uid(),criadoEm:Date.now(),tipo:'entrada',descricao:(c.nome||'')+' · '+p.nome,valor:r2(p.valor),data:isoHoje(),categoria:'Mensalidade',pago:true});
+        store.save(); toast('Mensalidade recebida · vence '+brData(venc),'good');
+        if(current==='alunos')renderAlunos();
+        try{checarNotificacoes&&checarNotificacoes();}catch(e){}
+      });
+  };
+  window.mensPlanoChange=function(){ var s=$('#mPlano'); if(!s)return; var o=s.options[s.selectedIndex]; var m=o&&o.getAttribute('data-meses'); if(m&&$('#mMeses'))$('#mMeses').value=m; };
+
+  /* ---------- HISTÓRICO ---------- */
+  window.historicoAluno=function(id){
+    var c=cliente(id); if(!c)return;
+    var ms=(c.matriculas||[]).slice().reverse();
+    var body=''
+      +'<div style="margin-bottom:10px;color:var(--muted)">'+(c.cpf?'CPF: '+esc(c.cpf)+'<br>':'')+(c.endereco?'End.: '+esc(c.endereco)+'<br>':'')+(c.filhos?'Filhos: '+esc(c.filhos)+'<br>':'')+(c.saude?'Saúde: '+esc(c.saude)+'<br>':'')+(c.emergencia?'Emergência: '+esc(c.emergencia):'')+'</div>'
+      +'<div class="ac-hist">'+(ms.length?ms.map(function(m){return '<div class="ac-hrow"><span>'+brData(m.data)+' · '+esc(m.planoNome||'')+' <span style="color:var(--faint)">('+m.metodo+')</span></span><b class="mono pos">'+money(m.valor||0)+'</b><span style="color:var(--faint);font-size:12px">vence '+brData(m.vencimento)+'</span></div>';}).join(''):'<div style="color:var(--faint);padding:14px 2px">Nenhum pagamento registrado ainda.</div>')+'</div>';
+    openModal('Histórico · '+esc(c.nome),body,null,'<button class="cancel" onclick="closeModal();editAluno(\''+c.id+'\')">Editar aluno</button><button class="cancel" style="color:var(--accent)" onclick="closeModal()">Fechar</button>');
+  };
+
+  /* ---------- TELA: PLANOS ---------- */
+  window.renderPlanos=function(){
+    migAcad();
+    var rows=(db.planos||[]).map(function(p){
+      var usados=listaAlunos().filter(function(c){return c.plano&&c.plano.planoId===p.id;}).length;
+      return '<div class="ac-row"><div class="ac-info"><div class="ac-nm">'+esc(p.nome)+(p.ativo===false?' <span class="ac-chip" style="color:var(--faint);border-color:var(--faint)">inativo</span>':'')+'</div>'
+        +'<div class="ac-sub">'+money(p.valor||0)+' · '+(p.meses||1)+(p.meses===1?' mês':' meses')+' · '+usados+' aluno(s)</div></div>'
+        +'<div class="ac-acts"><button class="btn gho" onclick="editPlano(\''+p.id+'\')">Editar</button><button class="btn gho" style="color:var(--danger);border-color:var(--danger)" onclick="delPlano(\''+p.id+'\')">Excluir</button></div></div>';
+    }).join('') || '<div style="color:var(--faint);padding:22px 4px;text-align:center">Nenhum plano cadastrado ainda.</div>';
+    view.innerHTML='<div class="ac-wrap">'
+      +'<div class="ac-bar"><div style="color:var(--muted)">Cadastre os planos (mensal, trimestral, anual…) e escolha-os no aluno.</div><button class="btn pri" onclick="editPlano(\'\')">+ Novo plano</button></div>'
+      +'<div class="ac-list">'+rows+'</div></div>';
+  };
+  window.editPlano=function(id){
+    migAcad();
+    var p=id?planoById(id):null;
+    openModal(p?'Editar plano':'Novo plano',''
+      +'<label class="fl">Nome do plano *</label><input class="finput" id="plNome" value="'+(p?esc(p.nome):'')+'" placeholder="Ex.: Mensal, Trimestral, Anual">'
+      +'<div class="ac-2col"><div><label class="fl">Valor (R$)</label><input class="finput mono" id="plValor" type="text" inputmode="decimal" value="'+(p?String(p.valor).replace('.',','):'')+'" placeholder="99,90"></div>'
+      +'<div><label class="fl">Duração (meses)</label><input class="finput mono" id="plMeses" type="number" min="1" step="1" value="'+(p?p.meses:1)+'"></div></div>'
+      +(p?'<label class="sw" style="margin-top:10px"><input type="checkbox" id="plAtivo" '+(p.ativo!==false?'checked':'')+'><span>Plano ativo (disponível para escolha)</span></label>':''),
+      function(){
+        var nome=$('#plNome').value.trim(); if(!nome){toast('Informe o nome do plano','bad');return false;}
+        var valor=r2(numBR($('#plValor').value)); var meses=parseInt($('#plMeses').value,10)||1;
+        if(p){ p.nome=nome; p.valor=valor; p.meses=meses; p.ativo=$('#plAtivo')?$('#plAtivo').checked:true; }
+        else db.planos.push({id:uid(),nome:nome,valor:valor,meses:meses,ativo:true});
+        store.save(); if(current==='planos')renderPlanos(); toast('Plano salvo','good');
+      });
+  };
+  window.delPlano=function(id){
+    var usados=listaAlunos().filter(function(c){return c.plano&&c.plano.planoId===id;}).length;
+    confirmModal('Excluir plano?',usados?('Atenção: '+usados+' aluno(s) usam este plano. Eles continuam com o plano, mas ele some da lista de escolha.'):'Esta ação não pode ser desfeita.',function(){
+      db.planos=(db.planos||[]).filter(function(p){return p.id!==id;}); store.save(); if(current==='planos')renderPlanos(); toast('Plano excluído');
+    });
+  };
+
+  /* ---------- WHATSAPP COBRANÇA ---------- */
+  window.cobrarWhats=function(id){
+    var c=cliente(id); if(!c)return; var tel=soDig(c.telefone);
+    if(!tel){toast('Aluno sem telefone cadastrado','bad');return;}
+    if(tel.length<=11)tel='55'+tel;
+    var st=statusAluno(c), nome=(c.nome||'').split(' ')[0], pn=c.plano&&c.plano.planoNome||'plano', vd=c.plano&&c.plano.vencimento?brData(c.plano.vencimento):'';
+    var msg = st==='vencido'
+      ? ('Olá '+nome+'! Sua mensalidade ('+pn+') venceu em '+vd+'. Vamos renovar para você não parar o treino? 💪')
+      : ('Olá '+nome+'! Passando para lembrar que sua mensalidade ('+pn+') vence em '+vd+'. Qualquer coisa, estou à disposição! 💪');
+    window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
+  };
+
+  /* ---------- MODO ACADEMIA toggle ---------- */
+  window.toggleAcademia=function(v){ migAcad(); db.config.modulos.academia=!!v; store.save(); if(current==='config'){try{renderConfig();}catch(e){}} try{buildSideNav&&buildSideNav();}catch(e){} toast(v?'Modo Academia ativado':'Modo Academia desativado','good'); };
+
+  /* ---------- NAV / titles / render dispatch / go ---------- */
+  if(typeof go==='function'){ var _goA=go; window.go=function(v){ _goA(v); if(v==='alunos'||v==='planos'){ var sn=document.getElementById('screenName'); if(sn)sn.textContent=(v==='alunos'?'Alunos':'Planos'); } }; }
+  if(typeof render==='function'){ var _rA=render; window.render=function(){ if(current==='alunos'||current==='planos'){ try{renderBanner();}catch(e){} (current==='alunos'?renderAlunos:renderPlanos)(); try{buildSideNav&&buildSideNav();}catch(e){} if(window.scrollTo)window.scrollTo(0,0); if(typeof view!=='undefined')view.scrollTop=0; return; } _rA(); }; }
+
+  /* home tiles (grade layout) */
+  if(typeof renderHome==='function'){ var _hA=renderHome; window.renderHome=function(){ _hA(); if(!acadOn()||cfg().layout==='lateral')return; var hr=view.querySelector('.home-right'); if(!hr)return; var r=acadResumo();
+    hr.insertAdjacentHTML('beforeend',
+      '<div class="tile cliente" style="cursor:pointer" onclick="go(\'alunos\')"><span class="k">A</span><div class="t">ALUNOS</div><div class="s">'+r.total+' aluno(s) · '+r.ativos+' ativo(s)'+(r.vencidos?' · '+r.vencidos+' vencido(s)':'')+'</div></div>'
+     +'<div class="tile cadastro" style="cursor:pointer" onclick="go(\'planos\')"><span class="k">L</span><div class="t">PLANOS</div><div class="s">'+(db.planos||[]).length+' plano(s) cadastrado(s)</div></div>'); }; }
+
+  /* config card */
+  if(typeof renderConfig==='function'){ var _rcA=renderConfig; window.renderConfig=function(){ _rcA(); try{addAcademiaCard();}catch(e){console.warn(e);} }; }
+  function addAcademiaCard(){
+    var g=view.querySelector('.cfg-grid'); if(!g)return; migAcad();
+    var on=acadOn();
+    var html='<div class="cfg-card"><h3>🏋️ Modo Academia</h3><p>Gerencie alunos, planos e mensalidades com vencimento e status (ativo, a vencer, vencido).</p>'
+      +'<label class="sw"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleAcademia(this.checked)"><span>Ativar Modo Academia</span></label>'
+      +(on?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn gho" onclick="go(\'alunos\')">Ver alunos</button><button class="btn gho" onclick="go(\'planos\')">Gerenciar planos ('+(db.planos||[]).length+')</button></div>':'')
+      +'<p style="color:var(--faint);font-size:12px;margin:10px 0 0">Os alunos ficam junto com os clientes. Lembre-se da LGPD ao guardar CPF e dados de saúde: colete com consentimento e use só para a academia.</p></div>';
+    g.insertAdjacentHTML('beforeend', html);
+  }
+
+  /* notificações de mensalidade */
+  if(typeof calcNotificacoes==='function'){ var _cnA=calcNotificacoes; window.calcNotificacoes=function(){ var n=_cnA(); try{ if(acadOn()){ listaAlunos().forEach(function(c){ var st=statusAluno(c), d=diasVenc(c); if(st==='vencido') n.push({id:'mv'+c.id,nivel:'critico',ic:'🏋️',tit:'Mensalidade vencida · '+(c.nome||''),txt:(c.plano?c.plano.planoNome+' · venceu '+brData(c.plano.vencimento)+' ('+(-d)+'d)':''),acao:"closeModal();abrirMensalidade('"+c.id+"')",acaoTxt:'Renovar'}); else if(st==='vencendo') n.push({id:'mx'+c.id,nivel:'aviso',ic:'🏋️',tit:'Mensalidade a vencer · '+(c.nome||''),txt:(c.plano?c.plano.planoNome+' · vence '+brData(c.plano.vencimento)+(d===0?' (hoje)':' (em '+d+'d)'):''),acao:"closeModal();abrirMensalidade('"+c.id+"')",acaoTxt:'Renovar'}); }); } }catch(e){console.warn(e);} var ordem={critico:0,aviso:1,info:2}; return n.sort(function(a,b){return (ordem[a.nivel]||9)-(ordem[b.nivel]||9);}); }; }
+
+})();
+
+</script>
+<script id="acad2Script">
+/* ================= RZand+ 13: balões de lembretes + crédito sem saldo ================= */
+(function(){
+  function cfg(){return (typeof db!=='undefined'&&db&&db.config)||{};}
+  function migCred(){ if(typeof db==='undefined'||!db)return; if(db.config.notifCredito===undefined) db.config.notifCredito=true; }
+  window.migCred=migCred;
+
+  /* abrir crédito já no cliente escolhido */
+  window.abrirCreditoCliente=function(id){ try{closeModal();}catch(e){} try{db.creditoClienteId=id;}catch(e){} go('credito'); };
+
+  /* notificações de clientes sem saldo (devendo no crédito/fiado) */
+  if(typeof calcNotificacoes==='function'){ var _cnC=calcNotificacoes; window.calcNotificacoes=function(){
+    var n=_cnC();
+    try{ migCred();
+      if(db.config.notifCredito!==false){
+        (db.clientes||[]).filter(function(c){return !/^Consumidor/i.test(c.nome||'') && (c.saldo||0)<0;})
+          .sort(function(a,b){return (a.saldo||0)-(b.saldo||0);})
+          .forEach(function(c){ n.push({id:'cr'+c.id,nivel:'aviso',ic:'💳',tit:(c.nome||'')+' está sem saldo',txt:'Devendo '+money(-(c.saldo||0))+' no crédito (fiado)',acao:"abrirCreditoCliente('"+c.id+"')",acaoTxt:'Ver crédito'}); });
+      }
+    }catch(e){console.warn(e);}
+    var ordem={critico:0,aviso:1,info:2}; return n.sort(function(a,b){return (ordem[a.nivel]||9)-(ordem[b.nivel]||9);});
+  }; }
+
+  /* painel de balões na home (aparece ao abrir o caixa) */
+  window.__lembFechado=false;
+  window.fecharLembretes=function(){ window.__lembFechado=true; var o=document.getElementById('homeLembretes'); if(o)o.remove(); };
+  function injectLembretes(){
+    if(typeof MODO!=='undefined'&&MODO!=='caixa') return;
+    if(typeof current==='undefined'||current!=='home') return;
+    var v=document.getElementById('view'); if(!v) return;
+    var old=document.getElementById('homeLembretes'); if(old)old.remove();
+    if(window.__lembFechado) return;
+    var n; try{ n=calcNotificacoes(); }catch(e){ return; }
+    n=n.filter(function(x){return x.nivel==='critico'||x.nivel==='aviso';});
+    if(!n.length) return;
+    var max=6, shown=n.slice(0,max), extra=n.length-shown.length;
+    var html='<div id="homeLembretes" class="home-lemb"><div class="hl-hd"><b>📌 Lembretes ao abrir o caixa</b><span class="hl-x" title="Ocultar" onclick="fecharLembretes()">✕</span></div><div class="hl-balloons">'
+      +shown.map(function(x){ var ac=(x.acao||'abrirNotificacoes()'); return '<button class="hl-bal '+x.nivel+'" onclick="'+ac+'"><span class="hl-ic">'+(x.ic||'🔔')+'</span><span class="hl-tx"><b>'+esc(x.tit||'')+'</b>'+(x.txt?'<span>'+esc(x.txt)+'</span>':'')+'</span></button>'; }).join('')
+      +(extra>0?'<button class="hl-bal mais" onclick="abrirNotificacoes()"><span class="hl-ic">➕</span><span class="hl-tx"><b>+'+extra+' lembrete(s)</b><span>ver todos no sino 🔔</span></span></button>':'')
+      +'</div></div>';
+    v.insertAdjacentHTML('afterbegin', html);
+  }
+  window.injectLembretes=injectLembretes;
+
+  /* engancha na home (ambos os layouts) e na checagem de notificações */
+  if(typeof renderHome==='function'){ var _hB=renderHome; window.renderHome=function(){ _hB(); try{injectLembretes();}catch(e){console.warn(e);} }; }
+  if(typeof checarNotificacoes==='function'){ var _ckB=checarNotificacoes; window.checarNotificacoes=function(){ _ckB(); try{ if(current==='home') injectLembretes(); }catch(e){} }; }
+
+  /* toggle no card de notificações (reusa o onchange inline) */
+})();
+
+</script>
+<script id="cmpNomeScript">
+/* RZand+ 14: ordenação alfabética de nomes de clientes (pt-BR, ignora acento/maiúscula; Consumidor Final no topo) */
+window.cmpNome=function(a,b){
+  var na=(a&&a.nome)||'', nb=(b&&b.nome)||'';
+  var ca=/^consumidor/i.test(na), cb=/^consumidor/i.test(nb);
+  if(ca!==cb) return ca?-1:1;
+  try{ return na.localeCompare(nb,'pt-BR',{sensitivity:'base',numeric:true}); }catch(e){ return na<nb?-1:na>nb?1:0; }
+};
 </script>
 </body>
 
